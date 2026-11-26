@@ -1413,3 +1413,35 @@ residual of the decomposition 6×10⁻⁴.
 k_max is still open: physically the pressure filtering scale k_F(z), which
 the initial conditions do not give. Stage 14 has the gas and matter spectra
 at every z, which is where to measure it.
+
+## 2026-11-26 (third) — t11 corrected: the broken term is a table now
+
+`tests/t11_bias_bk.py` modelled the broken term as A_b k^n_b with n_b = 2,
+taking the primordial index for the 3D slope, and from that claimed a k_max^4
+sensitivity. It now reads `--broken-table figures/bk_inputs_z0.txt` (stage 16,
+from the production TFs, nothing fitted) and integrates
+(1/2π)∫_k^{k_max} k′ΔP_b dk′ numerically; `--ab/--nb` stop with an explanation.
+The table is quoted at z = 0 and scaled from z = 200 with radiation
+(stage 16): `common.units.growth_factor` has none and gives D²(3)/D²(200)
+6.7% too large, while between z = 0 and 4 the two agree to 0.03%. So t11 is
+run with `--z-ref 0` and A_P = 1.8838 (Mpc/h)³.
+
+Check: the table integral at z = 3, k_par = 0.003 s/km, k_max = 40 h/Mpc
+gives 18.34 km/s against stage 16's 18.11. The 1.3% is stage 16 stopping at
+the last grid point below the cut; t11 integrates to k_max exactly.
+
+**First b(k), old pair, z = 3** (1536 regenerated sightlines, τ_eff 0.42989,
+k_max = 40 h/Mpc, `figures/t11_oldpair_z3*`):
+
+- the linear prediction in the window is 99.3% Poisson, 0.7% broken;
+- b = +4.5×10⁻⁴ ± 0.6×10⁻⁴ (weighted mean): the linear ΔP1D is ~2000 times
+  the measured one;
+- b is not constant in k: χ²/dof = 20.7 for 8 dof, from −0.0047 at the
+  largest scale (where ΔP1D is the gas deficit, negative) to +0.0005;
+- d ln b / d ln k_max = −2.00 over 20–80 h/Mpc: the prediction is the
+  Poisson term's, and b inherits its k_max².
+
+k_max is the open input: physically the gas filtering scale, not the grid.
+With b ∝ k_max⁻², quoting b means quoting k_max. Stage 14's gas and matter
+spectra are where to measure it. Not yet on the new pair or at a second
+redshift: those caches are queued.

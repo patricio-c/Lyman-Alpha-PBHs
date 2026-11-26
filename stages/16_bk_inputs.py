@@ -157,8 +157,14 @@ def main():
     with open(a.out + ".json", "w") as fh:
         json.dump(out, fh, indent=1, default=float)
     np.savetxt(a.out + ".txt", np.column_stack([k, Pc, Pf, dPb, dPp]),
-               header="k[h/Mpc] P_CDM P_FCT dP_broken dP_pois   (z=200, (Mpc/h)^3)")
-    print(f"\nwritten {a.out}.json and .txt")
+               header="z=200  k[h/Mpc] P_CDM P_FCT dP_broken dP_pois   ((Mpc/h)^3)")
+    # the same at z = 0, scaled with THIS growth (radiation included): the
+    # input of tests/t11 --broken-table with --z-ref 0. common.units has no
+    # radiation and would give a D^2(3)/D^2(200) 6.7% too large.
+    g0 = (D[0.0] / D[Z_IC]) ** 2
+    np.savetxt(a.out + "_z0.txt", np.column_stack([k, dPb * g0, dPp * g0]),
+               header="z=0  k[h/Mpc] dP_broken dP_pois   ((Mpc/h)^3, linear, from z=200 with radiation)")
+    print(f"\nwritten {a.out}.json, .txt and _z0.txt")
 
 
 if __name__ == "__main__":

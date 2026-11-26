@@ -18,21 +18,26 @@ boost.  It is reported, not corrected.
 
 The theory
 ----------
-A discrete PBH population contributes white noise in 3D, P3D = A_P, and the
-broken spectrum contributes A_b k^n_b above k_t.  Putting both through
-P1D(k) = (1/2pi) int_k^inf k' P3D(k') dk', truncated at k_max:
+A discrete PBH population contributes white noise in 3D, P3D = A_P. The
+broken primordial spectrum contributes Delta P_b(k) = P_CDM(k) [(k/k_t)^(n_b-n_s) - 1]
+above k_t. Putting both through P1D(k) = (1/2pi) int_k^inf k' P3D(k') dk',
+truncated at k_max:
 
     Delta P1D(k) = (A_P / 4pi) (k_max^2 - k^2)
-                 + (A_b / (2pi (n_b+2))) (k_max^(n_b+2) - k^(n_b+2))
+                 + (1/2pi) int_k^k_max k' Delta P_b(k') dk'
 
 both multiplied by D^2(z)/D^2(z_ref), the only part of the redshift
 evolution that is calculable rather than calibrated.
 
-With n_b = 2 the broken term scales as k_max^4.  It is the most fragile
-number in the whole programme, and --kmax-scan exists because of it: the
-script reports d ln b / d ln k_max so the sensitivity is on the page rather
-than implied.  Nothing from that term is quotable until resolution
-convergence is shown (GOAL Stage E).
+CORRECTED 2026-11-26. This used to model the broken term as A_b k^n_b with
+n_b = 2, i.e. it took the PRIMORDIAL index for the 3D slope, and concluded
+that the term scales as k_max^4. In P3D the term is P_CDM times
+(k/k_t)^(2 - n_s), and with T(k) ~ ln k / k^2 it FALLS: log slope -0.8 to
+-2.0 between 20 and 900 h/Mpc (stage 16). Its Delta P1D grows as
+k_max^1.46 (40 -> 80 h/Mpc), the Poisson term's as k_max^2.00. The broken
+term is now read as a table, --broken-table, written by stages/16_bk_inputs.py
+from the production transfer functions, with nothing fitted. --kmax-scan
+still reports d ln b / d ln k_max, now measured for both terms.
 
 What this script computes, in the order GOAL asks for it
 --------------------------------------------------------
@@ -79,17 +84,26 @@ Options
     --pair CDM FCT     a cache pair, repeatable, one per redshift
     --ap A_P           white-noise amplitude of the Poisson term. REQUIRED.
                        From the initial conditions, not fitted.
-    --ab A_b           amplitude of the broken term (default 0, Poisson
-                       only). With --nb, its slope.
-    --nb N             broken-spectrum slope (default 2.0)
+    --broken-table F   Delta P_b(k) as a table: figures/bk_inputs_z0.txt from
+                       stage 16 (columns k [h/Mpc], dP_broken, dP_pois in
+                       (Mpc/h)^3; first header word "z=Z"). Z must equal
+                       --z-ref. Without it the broken term is zero (Poisson
+                       only), and the script says so.
+    --ab / --nb        REMOVED: they encoded the wrong model (see above)
     --kmax-mpc X       truncation scale, Mpc^-1. REQUIRED. Physically the
                        pressure filtering scale k_F(z).
     --kmax-scan LO HI N   also report b for N values of k_max in [LO, HI],
                        and d ln b / d ln k_max
-    --units mpc|hmpc   the h convention of --ap, --ab and --kmax-mpc.
+    --units mpc|hmpc   the h convention of --ap and --kmax-mpc (the table
+                       is always in h units and is converted).
                        REQUIRED, no default: guessing this wrong is a
                        silent factor of h^3.
-    --z-ref Z          redshift at which A_P and A_b are quoted (default 0)
+    --z-ref Z          redshift at which A_P and the table are quoted
+                       (default 0). Stage 16 gives A_P = 1.8838 (Mpc/h)^3
+                       at z = 0 for the production model; it scales from
+                       z = 200 with radiation, which common.units leaves
+                       out, so quote at a low z and let this script scale
+                       only between z = 0 and 4, where the two agree.
     --window K1 K2     override the fixed window, s/km
     --nbins / --n-boot / --seed / --tau-eff / --no-rescale / --inflate
                        passed through to the t10 measurement
@@ -114,21 +128,43 @@ from common import boot, units  # noqa: E402
 import t10_delta_p1d as t10  # noqa: E402
 
 
-def theory_dp1d(k_mpc, a_p, a_b, n_b, kmax, grow):
+def load_broken_table(path, z_ref, h):
+    """(k [Mpc^-1], Delta P_b [Mpc^3]) from a stage 16 table quoted at z_ref."""
+    with open(path) as fh:
+        first = fh.readline().lstrip("# ").split()
+    if not first or not first[0].startswith("z="):
+        raise SystemExit(f"{path}: first header word must be z=Z (stage 16 writes it)")
+    z_tab = float(first[0][2:])
+    if abs(z_tab - z_ref) > 1e-6:
+        raise SystemExit(f"{path} is quoted at z = {z_tab:g}, --z-ref is {z_ref:g}. "
+                         f"Use the table at the reference redshift.")
+    t = np.loadtxt(path)
+    k_h, dpb_h = t[:, 0], t[:, 1]
+    return k_h * h, dpb_h / h ** 3
+
+
+def theory_dp1d(k_mpc, a_p, broken, kmax, grow):
     """
     Delta P1D from linear theory, in Mpc (i.e. with k in Mpc^-1).
 
-    Returns (total, poisson, broken) so the decomposition can be printed:
-    with n_b = 2 the broken term carries k_max^4 and the Poisson term
-    k_max^2, and knowing which one dominates is the difference between a
-    robust number and one that moves with the resolution.
+    Returns (total, poisson, broken) so the decomposition can be printed.
+    The Poisson term is analytic (white noise); the broken term is the
+    integral of the tabulated Delta P_b(k) up to k_max.
     """
     pois = (a_p / (4.0 * np.pi)) * (kmax ** 2 - k_mpc ** 2)
-    if a_b:
-        brok = (a_b / (2.0 * np.pi * (n_b + 2.0))) \
-            * (kmax ** (n_b + 2.0) - k_mpc ** (n_b + 2.0))
-    else:
-        brok = np.zeros_like(k_mpc)
+    brok = np.zeros_like(k_mpc)
+    if broken is not None:
+        kt, pt = broken
+        if kmax > kt.max():
+            raise SystemExit(f"k_max = {kmax:.4g} Mpc^-1 is beyond the table ({kt.max():.4g})")
+        sel = kt <= kmax
+        kk = np.append(kt[sel], kmax)
+        pp = np.append(pt[sel], np.exp(np.interp(np.log(kmax), np.log(kt), np.log(np.maximum(pt, 1e-300)))))
+        f = kk * pp
+        # cumulative integral from k_max downwards, then read it at each k
+        cum = np.concatenate([[0.0], np.cumsum(0.5 * (f[1:] + f[:-1]) * np.diff(kk))])
+        tail = cum[-1] - cum
+        brok = np.interp(k_mpc, kk, tail) / (2.0 * np.pi)
     return grow * (pois + brok), grow * pois, grow * brok
 
 
@@ -139,8 +175,9 @@ def main():
     ap.add_argument("--pair", nargs=2, action="append", metavar=("CDM", "FCT"),
                     required=True)
     ap.add_argument("--ap", type=float, required=True)
-    ap.add_argument("--ab", type=float, default=0.0)
-    ap.add_argument("--nb", type=float, default=2.0)
+    ap.add_argument("--broken-table", default=None)
+    ap.add_argument("--ab", type=float, default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--nb", type=float, default=None, help=argparse.SUPPRESS)
     ap.add_argument("--kmax-mpc", type=float, required=True)
     ap.add_argument("--kmax-scan", type=float, nargs=3, default=None,
                     metavar=("LO", "HI", "N"))
@@ -167,31 +204,36 @@ def main():
     cos = units.DEFAULT
     h = cos.h
 
+    if args.ab is not None or args.nb is not None:
+        raise SystemExit("--ab/--nb were removed on 2026-11-26: the broken term is not "
+                         "A_b k^n_b in P3D (n_b is the primordial index). Pass "
+                         "--broken-table figures/bk_inputs_z0.txt from stage 16.")
+
     # ---- units, declared and converted, once ------------------------------
-    a_p, a_b, kmax = args.ap, args.ab, args.kmax_mpc
+    a_p, kmax = args.ap, args.kmax_mpc
+    broken = (load_broken_table(args.broken_table, args.z_ref, h)
+              if args.broken_table else None)
     say("T11 - the bias b(k,z) against linear theory")
     say("=" * 72)
     say("--- inputs and their units " + "-" * 45)
     say(f"  declared convention: {args.units}   h = {h:.4f}")
     if args.units == "hmpc":
-        # A_P is a 3D power, [length^3]; A_b multiplies k^n_b, so it carries
-        # [length^(3+n_b)]; k_max is an inverse length.
+        # A_P is a 3D power, [length^3]; k_max is an inverse length.
         a_p = a_p / h ** 3
-        a_b = a_b / h ** (3.0 + args.nb)
         kmax = kmax * h
         say(f"  converted from h units:")
         say(f"    A_P  {args.ap:.6e} (Mpc/h)^3        -> {a_p:.6e} Mpc^3")
-        if args.ab:
-            say(f"    A_b  {args.ab:.6e} (Mpc/h)^(3+n_b) -> "
-                f"{a_b:.6e} Mpc^(3+n_b)")
         say(f"    k_max {args.kmax_mpc:.5g} h/Mpc         -> "
             f"{kmax:.5g} Mpc^-1")
     else:
         say(f"    A_P   = {a_p:.6e} Mpc^3")
-        if args.ab:
-            say(f"    A_b   = {a_b:.6e} Mpc^(3+n_b),  n_b = {args.nb:g}")
         say(f"    k_max = {kmax:.5g} Mpc^-1")
-    say(f"  A_P and A_b are taken as GIVEN, from the initial conditions.")
+    if broken is not None:
+        say(f"  broken term: table {args.broken_table} "
+            f"({broken[0].size} k, {broken[0].min():.3g}-{broken[0].max():.3g} Mpc^-1)")
+    else:
+        say("  broken term: NONE (no --broken-table), Poisson only")
+    say(f"  A_P and the broken table are taken as GIVEN, from the initial conditions.")
     say(f"  If they were fitted, b would be meaningless.")
     say(f"  reference redshift for the amplitudes: z = {args.z_ref:g}")
     say()
@@ -286,7 +328,7 @@ def main():
             say("      intermediate. Quote the number, not a regime name.")
 
         # --- 2 and 3. b(k) -------------------------------------------------
-        th_tot, th_p, th_b = theory_dp1d(k_mpc, a_p, a_b, args.nb, kmax, grow)
+        th_tot, th_p, th_b = theory_dp1d(k_mpc, a_p, broken, kmax, grow)
         if np.any(th_tot == 0):
             raise SystemExit("theoretical Delta P1D is zero somewhere; "
                              "check A_P, A_b and k_max")
@@ -302,11 +344,11 @@ def main():
             f" Mpc")
         say(f"        Poisson term {100 * np.median(th_p) / np.median(th_tot):6.2f}%"
             f"   broken term {100 * np.median(th_b) / np.median(th_tot):6.2f}%")
-        if a_b and abs(np.median(th_b)) > abs(np.median(th_tot)) * 0.2:
+        if broken is not None and abs(np.median(th_b)) > abs(np.median(th_tot)) * 0.2:
             say("      [!] the broken term carries more than 20% of the")
-            say("          prediction and it scales as k_max^(n_b+2). Until")
-            say("          resolution convergence is shown (GOAL stage E),")
-            say("          treat b as provisional.")
+            say("          prediction. Its k_max dependence is measured in")
+            say("          the scan below; treat b as provisional until")
+            say("          resolution convergence is shown.")
         say(f"      b weighted mean = {b_const:+.5f} +- {e_b:.5f}")
         say(f"      raw dispersion across bins = {bk.std(ddof=1):.5f}"
             f"   min {bk.min():+.5f}  max {bk.max():+.5f}")
@@ -333,7 +375,7 @@ def main():
                 grid = grid * h
             bs = []
             for km in grid:
-                tt, _, _ = theory_dp1d(k_mpc, a_p, a_b, args.nb, km, grow)
+                tt, _, _ = theory_dp1d(k_mpc, a_p, broken, km, grow)
                 bs.append(float(np.mean(dP_mpc / tt)))
             bs = np.array(bs)
             dlnb = np.gradient(np.log(np.abs(bs)), np.log(grid))
@@ -341,8 +383,8 @@ def main():
             say("    --- k_max sensitivity ---")
             say(f"      dln|b|/dln k_max over the scan: "
                 f"{dlnb.min():+.3f} to {dlnb.max():+.3f}")
-            say(f"      (pure Poisson would give -2, pure broken with "
-                f"n_b={args.nb:g} would give {-(args.nb + 2):+.0f})")
+            say("      (pure Poisson would give -2; the tabulated broken term")
+            say("       about -1.5 between 40 and 80 h/Mpc, stage 16)")
             say(f"      a 10% error on k_max moves b by about "
                 f"{100 * abs(np.median(dlnb)) * 0.1:.1f}%")
         say()
