@@ -1,0 +1,52 @@
+{
+  "stage": "13_initial_overdensity",
+  "delta_definition": "rho_SPH / (Omega_b rho_crit0 h^2 (1+z)^3) at the early snapshot",
+  "statistic": "mass-weighted median, exact over particles (no binning)",
+  "runs": {
+    "CDM": {
+      "early_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/cdm-box-40-1024/cdm-40-m6-lyman_0000/cdm-40-m6-lyman_0000.hdf5"
+      ],
+      "late_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/cdm-box-40-1024/cdm-40-m6-lyman_0007/cdm-40-m6-lyman_0007.hdf5"
+      ],
+      "z_early": 198.0,
+      "z_late": 2.999999999999999,
+      "n_ic_gas": 134217728,
+      "n_converted": 18899962,
+      "converted_fraction": 0.14081569015979767,
+      "converted_mass_fraction": 0.13813898013406578,
+      "converted_fraction_header": 0.14081569015979767,
+      "median_delta_converted": 1.028009057044983,
+      "median_delta_surviving": 1.000718355178833,
+      "separation": 0.027290701866149902,
+      "nonpositive_masses": 0
+    },
+    "FCT": {
+      "early_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/fct-box-40-1024/fct-40-m6-lyman_0000/fct-40-m6-lyman_0000.hdf5"
+      ],
+      "late_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/fct-box-40-1024/fct-40-m6-lyman_0007/fct-40-m6-lyman_0007.hdf5"
+      ],
+      "z_early": 198.0,
+      "z_late": 2.999999999999999,
+      "n_ic_gas": 134217728,
+      "n_converted": 66879026,
+      "converted_fraction": 0.4982875734567642,
+      "converted_mass_fraction": 0.4865125810332992,
+      "converted_fraction_header": 0.4982875734567642,
+      "median_delta_converted": 1.0688495635986328,
+      "median_delta_surviving": 0.9964550137519836,
+      "separation": 0.07239454984664917,
+      "nonpositive_masses": 0
+    }
+  },
+  "ratio_separation_fct_over_cdm": 2.6527185047022903,
+  "histogram": {
+    "nbins": 400,
+    "delta_lo": 0.6747705874443054,
+    "delta_hi": 2.7027169923782344,
+    "mass_outside_range": 0.0
+  }
+}

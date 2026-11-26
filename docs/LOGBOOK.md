@@ -1340,3 +1340,31 @@ Every IC in the suite — production, low-resolution legs, the twelve
 `transfer = CAMB_file`. Asked whether that was intended: **yes, on purpose**
 (Pato). Removed from HANDOFF Pending; the `CDM_sc` anchor keeps the same
 setting as the grid it anchors.
+
+## 2026-11-26 — stage 13 on the new pair and the 1/8 legs; the extractions had not run
+
+Stage 13 (IC overdensity of the gas QLA converts, median Delta at z = 198,
+converted minus surviving, conversion by z = 3):
+
+                         CDM sep    FCT sep    FCT/CDM   FCT converted (by ID)
+    old pair             0.02729    0.07239    2.652     49.83%
+    new pair (new40)     0.02729    0.07239    2.653     49.83%
+    1/8 mass, z_reio 7.5 0.02596    0.03478    1.340     25.84%
+    1/8 mass, Delta 3000 0.02608    0.03469    1.330     25.46%
+
+The new pair reproduces the old one exactly, as it should (same IC, same
+code). At 1/8 the mass resolution the CDM separation hardly moves but the
+FCT one halves: FCT converts half as much gas, and the gas it converts was
+much less special in the initial conditions. The resolution dependence of
+the conversion sits in FCT, not in CDM. Outputs in
+`figures/qla_initial_overdensity_{new40,lr75,lrdelta}.*`.
+
+**The random-sightline extractions queued on 2026-11-18 all failed** within
+minutes: `scripts/run_extract_random.sh` converted the header `Redshift`
+(an array) with `float()`. Fixed with `np.atleast_1d(...)[0]`, the same bug
+already fixed in stage 15, and everything was resubmitted: extractions
+1589957–1589962, ratios 1589963–1589967 chained on them. No flux number
+from that round exists yet.
+
+The `CDM_sc` anchor is running (job 1586625, resubmission of 1580447) and
+was at z = 4.82 on this date.

@@ -1,0 +1,38 @@
+--------------------------------------------------------------------------
+command : stages/13_initial_overdensity.py --cdm /data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM --fct /data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT --out figures/qla_initial_overdensity_lr75
+git     : 3949ace4bdddf6d83e2ab95dc9290f06bdc0bcf2-dirty
+host    : cn061    run at 2026-11-18T19:39:40-0300
+python  : 3.11.15   numpy 2.4.5
+cwd     : /data/contrib/pad_140/pcolazo/Lyman-Alpha-PBHs
+input   : /data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM/cdm-40-lyman-c-z7.5-d1000_0000/cdm-40-lyman-c-z7.5-d1000_0000.hdf5  [22a07ac15bef27e7, 646694 bytes]
+input   : /data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM/cdm-40-lyman-c-z7.5-d1000_0007/cdm-40-lyman-c-z7.5-d1000_0007.hdf5  [e0a17f4de1b8d246, 650322 bytes]
+input   : /data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT/fct-40-lyman-c-z7.5-d1000_0000/fct-40-lyman-c-z7.5-d1000_0000.hdf5  [aace0763e1cd5bcb, 643768 bytes]
+input   : /data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT/fct-40-lyman-c-z7.5-d1000_0007/fct-40-lyman-c-z7.5-d1000_0007.hdf5  [7ed67c736f92424a, 651393 bytes]
+--------------------------------------------------------------------------
+==========================================================================
+Stage 13 - initial overdensity of converted vs surviving gas
+==========================================================================
+Delta = rho_SPH / mean cosmic baryon density, read at the early
+snapshot. Medians are mass-weighted and exact over the particles.
+
+[CDM]
+  early  ['/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM/cdm-40-lyman-c-z7.5-d1000_0000/cdm-40-lyman-c-z7.5-d1000_0000.hdf5']
+  late   ['/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM/cdm-40-lyman-c-z7.5-d1000_0007/cdm-40-lyman-c-z7.5-d1000_0007.hdf5']   z = 3.0000
+  z_early = 198.0000,  IC gas particles 16,777,216
+  converted by z_early (header): 0.00%
+  converted by z_late  (header): 9.76%
+  converted by ID:               9.76%   (1,637,385 particles, 9.57% of the gas mass)
+  median Delta  converted 1.02791   surviving 1.00196   separation 0.02596
+
+[FCT]
+  early  ['/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT/fct-40-lyman-c-z7.5-d1000_0000/fct-40-lyman-c-z7.5-d1000_0000.hdf5']
+  late   ['/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT/fct-40-lyman-c-z7.5-d1000_0007/fct-40-lyman-c-z7.5-d1000_0007.hdf5']   z = 3.0000
+  z_early = 198.0000,  IC gas particles 16,777,216
+  converted by z_early (header): 0.00%
+  converted by z_late  (header): 25.84%
+  converted by ID:               25.84%   (4,335,519 particles, 25.28% of the gas mass)
+  median Delta  converted 1.03359   surviving 0.99881   separation 0.03478
+
+--------------------------------------------------------------------------
+separation FCT / CDM = 0.03478 / 0.02596 = 1.340
+histogram: 400 log bins over Delta 0.8352 - 1.2597, the full data range (no mass outside)

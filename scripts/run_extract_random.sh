@@ -42,13 +42,14 @@ GIT=$(git rev-parse --short HEAD)
 resolve() {  # imprime: run_dir los_file z_file
   python - "$1" "$Z" <<'EOF'
 import sys, h5py
+import numpy as np
 sys.path.insert(0, '.')
 from common import runs
 name, z = sys.argv[1], float(sys.argv[2])
 d = runs.run_dir(name)
 f = runs.resolve_los_file(d, z=z, verbose=False)
 with h5py.File(f, 'r') as h:
-    zf = float(h['Header'].attrs['Redshift'])
+    zf = float(np.atleast_1d(h["Header"].attrs["Redshift"])[0])
 print(d, f, f"{zf:.4f}")
 EOF
 }

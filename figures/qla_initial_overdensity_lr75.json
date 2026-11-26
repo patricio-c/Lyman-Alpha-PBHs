@@ -1,0 +1,52 @@
+{
+  "stage": "13_initial_overdensity",
+  "delta_definition": "rho_SPH / (Omega_b rho_crit0 h^2 (1+z)^3) at the early snapshot",
+  "statistic": "mass-weighted median, exact over particles (no binning)",
+  "runs": {
+    "CDM": {
+      "early_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM/cdm-40-lyman-c-z7.5-d1000_0000/cdm-40-lyman-c-z7.5-d1000_0000.hdf5"
+      ],
+      "late_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/CDM/cdm-40-lyman-c-z7.5-d1000_0007/cdm-40-lyman-c-z7.5-d1000_0007.hdf5"
+      ],
+      "z_early": 198.0,
+      "z_late": 2.999999999999999,
+      "n_ic_gas": 16777216,
+      "n_converted": 1637385,
+      "converted_fraction": 0.09759575128555298,
+      "converted_mass_fraction": 0.09571981318841603,
+      "converted_fraction_header": 0.09759575128555298,
+      "median_delta_converted": 1.0279147624969482,
+      "median_delta_surviving": 1.0019594430923462,
+      "separation": 0.02595531940460205,
+      "nonpositive_masses": 0
+    },
+    "FCT": {
+      "early_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT/fct-40-lyman-c-z7.5-d1000_0000/fct-40-lyman-c-z7.5-d1000_0000.hdf5"
+      ],
+      "late_snapshot": [
+        "/data/contrib/pad_140/pcolazo/lyman/low_resolution/c/z_reio/7.5/FCT/fct-40-lyman-c-z7.5-d1000_0007/fct-40-lyman-c-z7.5-d1000_0007.hdf5"
+      ],
+      "z_early": 198.0,
+      "z_late": 2.999999999999999,
+      "n_ic_gas": 16777216,
+      "n_converted": 4335519,
+      "converted_fraction": 0.2584170699119568,
+      "converted_mass_fraction": 0.2527844866733357,
+      "converted_fraction_header": 0.2584170699119568,
+      "median_delta_converted": 1.0335901975631714,
+      "median_delta_surviving": 0.9988118410110474,
+      "separation": 0.03477835655212402,
+      "nonpositive_masses": 0
+    }
+  },
+  "ratio_separation_fct_over_cdm": 1.3399317500195196,
+  "histogram": {
+    "nbins": 400,
+    "delta_lo": 0.8352437560558319,
+    "delta_hi": 1.2596700575351714,
+    "mass_outside_range": 0.0
+  }
+}
