@@ -1445,3 +1445,43 @@ k_max is the open input: physically the gas filtering scale, not the grid.
 With b ∝ k_max⁻², quoting b means quoting k_max. Stage 14's gas and matter
 spectra are where to measure it. Not yet on the new pair or at a second
 redshift: those caches are queued.
+
+## 2026-11-26 (fourth) — k_max measured from the gas; b with it
+
+Stage 17. The Poisson term is white noise in the matter; the gas sees it
+through W²(k) = (P_gas/P_matter), normalised to 1 at k < 0.5 Mpc⁻¹, same run,
+same z (SWIFT spectra). For k_par ≪ k_max the white noise reaches P1D as
+(A_P/4π)·2∫k W² dk, so t11's sharp cut is equivalent to
+**k_max,eff² = 2∫k W²(k) dk**, with no shape assumed. The integral stops
+where SWIFT's gas S/N falls below 3 (about the gas particle Nyquist); if W²
+has not fallen below 0.1 there, the number is flagged as a lower bound.
+
+    k_max,eff [Mpc^-1]        z = 5    4      3      2.2    2      W² at the S/N limit, z = 3
+    cdm40                     12.6*  12.1*  10.8    9.0    8.8    0.085
+    fct40                     17.8*  13.9*  10.5    8.2    7.8    0.089
+    1/8 mass, CDM (z_reio 7.5) 6.8*   7.3*   7.5*   7.1*   7.0*   0.18
+    1/8 mass, FCT (z_reio 7.5) 11.7*  11.0*   9.2*   7.2*   6.9*   0.22
+    1/8 mass, FCT z_reio 6 / 9         9.0* / 9.2*  at z = 3
+    1/8 mass, FCT Delta = 3000         10.1*        at z = 3
+    (* lower bound: W² > 0.1 at the S/N limit)
+
+In h/Mpc at z = 3: 15.8 (CDM) and 15.4 (FCT). W² is not Gaussian: it halves
+at k ≈ 3–4 Mpc⁻¹ and then has a long tail, so a Gaussian fit over
+0.1 < W² < 0.9 gives a different k_F (17 for CDM at z = 3); the integral is
+the number t11 needs.
+
+**What it says.** At 1/8 the mass resolution k_max,eff is a lower bound at
+every z, and the three z_reio give the same value to 2%. The cut-off the
+forest sees in these runs is set by the gas resolution, not by the thermal
+history. The full-resolution pair is just resolved at z ≤ 3 (W² = 0.09 at the
+limit), not at z ≥ 4. A physical filtering scale, and the reionization
+response that should come with it, need more gas resolution than any run in
+the suite has.
+
+**b with the measured k_max** (old pair, z = 3, k_max = 15.435 h/Mpc,
+`figures/t11_oldpair_z3_kmeas*`): **b = (3.07 ± 0.42)×10⁻³**, i.e. the linear
+ΔP1D is ~330 times the measured one; Poisson 99.99% of the prediction, the
+broken term 0.01% (k_max,eff ≈ k_t); not constant in k, χ²/dof = 20.9 for 8,
+from −0.032 at the largest scale to +0.0034. A 10% error on k_max moves b by
+20%. One redshift and the old pair: provisional until the new-pair caches
+exist at z = 2.2, 3 and 4.
