@@ -151,15 +151,32 @@ lines in space, and stage 10 is run paired or unpaired accordingly.
 
 ### What comes back
 
-One file per subset, `tau[n_los, 2048]` plus the sightline names in subset
-order, into `external/specwizard/<tag>.hdf5`. A converter into the stage 01
-cache format, `tools/specwizard_to_cache.py`, **is not written yet**; it is
-the next code to write. After it, the final numbers are
+Her output as returned on 2026-09-16 (`data/specwizard_tau_murgia_cdm_z5_20.hdf5`):
+`tau[n_los, n_pix]`, `los_names`, `v_box_kms`, `dv_kms` and the redshift in
+`internal_grid_metadata`. One file per subset, into
+`external/specwizard/<tag>.hdf5`. **`tools/specwizard_to_cache.py`** turns it
+into a stage 01 cache: it checks that the lines are exactly the subset's and
+puts them in the subset's order, checks the redshift against the subset
+header, and refuses a grid that is not ours (2048 px over BoxSize·a·H with H
+from `Cosmology/H`) unless `--resample linear` is given, which it records.
+With `--compare` it reports the agreement with our cache of the same subset.
+
+Validated on her real z = 5 file: it reproduces the 2026-09-16 comparison
+(A = 1.33507, 1087 pixels with tau < 1, median bias −0.5%).
+
+    python tools/specwizard_to_cache.py --sw external/specwizard/<tag>.hdf5 \
+        --subset cache/los_subsets/<tag>.hdf5 \
+        --out external/specwizard/cache_<tag>.npz --compare cache/cache_<tag>.npz
+
+The final numbers are then
 
     python stages/10_dp1d.py external/specwizard/cache_<ref>.npz \
         external/specwizard/cache_<test>.npz --tau-eff <ref raw tau_eff> ...
 
 which is exactly what `scripts/run_pair_ratios.sh` runs on our caches.
+
+**What to ask her:** H from `Cosmology/H` in the header and exactly 2048
+pixels, so that no resampling is needed and the highest-k bins stay usable.
 
 ### Acceptance
 

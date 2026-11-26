@@ -1368,3 +1368,48 @@ from that round exists yet.
 
 The `CDM_sc` anchor is running (job 1586625, resubmission of 1580447) and
 was at z = 4.82 on this date.
+
+## 2026-11-26 (second) — the SpecWizard converter, and the two primordial terms from the TFs
+
+### `tools/specwizard_to_cache.py`
+
+Turns SpecWizard's output (format as returned on 2026-09-16: `tau[n_los,
+n_pix]`, `los_names`, `v_box_kms`, redshift in `internal_grid_metadata`) into
+a stage 01 cache. It enforces the subset's lines and order and the subset's
+redshift, and refuses a grid that is not ours (2048 px over BoxSize·a·H,
+H from `Cosmology/H`) unless `--resample linear` is passed, which it records
+in the cache. Run on her real z = 5 file against our cache of the same
+lines, it reproduces the 2026-09-16 comparison: A = 1.33507, 1087 pixels with
+tau < 1, median ln(SW·A/ours) = −0.0053; 68% half-width 2.8%. The cache it
+writes loads with `common.cache.load` (engine `specwizard`). The protocol's
+track section now documents it.
+
+### Stage 16: A_P and the broken term, with nothing fitted
+
+`IC_FCT_generation_CLASS_v4.ipynb` builds the FCT TF as
+δ_FCT = δ_CDM·f(k), f² = R_b(k) + P_pois/P_CDM, R_b = (k/k_t)^(n_b−n_s) above
+k_t = 10 Mpc⁻¹, then one σ8 constant. So P_FCT = r[R_b P_CDM + P_pois], and
+the production TF pair gives both terms exactly: r = 0.998996 (k < 0.01),
+residual of the decomposition 6×10⁻⁴.
+
+- **The Poisson term is white noise:** log slope 0.003–0.007 from 0.5 to
+  200 h/Mpc, 84/16 spread 1.2%. **A_P = 8.136×10⁻⁵ (Mpc/h)³ at z = 200**;
+  0.190 at z = 3, 0.122 at z = 4, 0.293 at z = 2.2, 1.884 at z = 0 (linear
+  growth with radiation; D(3)/D(200) = 48.3).
+- **The broken term is not A_b k^n_b.** n_b = 2 is the primordial index. In
+  P3D the term is P_CDM·(k/k_t)^(2−n_s), and its log slope is −0.8 (20–60),
+  −1.6 (60–200), −2.0 (200–900 h/Mpc). `tests/t11_bias_bk.py` models it as
+  A_b k^2, and its "k_max^4 sensitivity" follows from that. Measured, the
+  broken term's linear ΔP1D grows as k_cut^1.46 between 40 and 80 h/Mpc,
+  and the Poisson term's as k_cut^2.00. **t11's broken term has to be
+  replaced by the tabulated ΔP_broken(k)** (`figures/bk_inputs.txt`) before
+  b(k,z) is computed with it.
+- **Linear ΔP1D at z = 3** (km/s, k_par = 0.003 s/km): cut at 40 h/Mpc,
+  Poisson 2690, broken 18, against P1D_CDM itself 443. The Poisson term
+  dominates by two orders of magnitude, and the linear prediction is six
+  times CDM's own P1D. The measured flux excess is a small fraction of that,
+  which is the 1870 → 2 attenuation seen from the P1D side.
+
+k_max is still open: physically the pressure filtering scale k_F(z), which
+the initial conditions do not give. Stage 14 has the gas and matter spectra
+at every z, which is where to measure it.
