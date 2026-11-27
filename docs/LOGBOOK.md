@@ -1485,3 +1485,63 @@ broken term 0.01% (k_max,eff ≈ k_t); not constant in k, χ²/dof = 20.9 for 8,
 from −0.032 at the largest scale to +0.0034. A 10% error on k_max moves b by
 20%. One redshift and the old pair: provisional until the new-pair caches
 exist at z = 2.2, 3 and 4.
+
+## 2026-11-27 — the suite's flux ratios at z = 3, and b on the new pair
+
+The random-subset extractions of 2026-11-18 (resubmitted after the Redshift
+array fix) and the chained stage 10 ratios finished on 2026-11-26.
+1500 random sightlines per run, unpaired (stage 02: pairing gain 0.98–1.03,
+the subsets are drawn per run), both rescaled to the reference CDM's raw
+τ_eff. "low k" = inverse-variance mean of the first four bins,
+k = 0.0014–0.0056 s/km. Tables: `figures/dp1d_<ref>__<test>_z.._n1500_s.txt`,
+sightlines in `figures/los_manifest.tsv`.
+
+**M1, the new pair reproduces the FCT deficit.**
+
+    cdm40 / fct40     z     low k          k = 0.051    0.13 s/km   A_FCT
+                      4.0   0.826 ± 0.015  2.21         4.22        1.206
+                      3.0   0.809 ± 0.015  1.19         1.25        1.068   (seed 1)
+                      3.0   0.776 ± 0.014  1.20         1.29        1.085   (seed 2)
+                      2.2   0.755 ± 0.014  0.93         1.13        1.449
+
+The old pair's ~19% large-scale deficit is there in the new pair (seeds 1
+and 2 differ by 1.6σ). It grows toward low z, while the 3D gas deficit
+D(0.15 Mpc⁻¹) shrinks (0.80 → 0.91 from z = 3 to 2.2, stage 14). That is
+not explained yet; the τ_eff rescaling constant also grows (1.07 → 1.45).
+
+**1/8 mass resolution (lr legs), z = 3.**
+
+    FCT / CDM, z_reio 6 / 7.5 / 9      0.919 / 0.910 / 0.926   (± 0.016)
+    FCT / CDM, Δ = 3000                 0.931
+    FCT / CDM, 80 Mpc/h                 0.875
+    z_reio 6 or 9 vs 7.5, CDM           0.971 / 0.976
+    z_reio 6 or 9 vs 7.5, FCT           0.986 / 0.995
+    Δ = 3000 vs 600, CDM / FCT          0.979 / 1.004
+
+- The deficit halves at 1/8 mass (9% vs 19%), as the FCT gas-to-star
+  conversion does (25.8% vs 49.8%; stage 13 separation 1.34 vs 2.65).
+- z_reio: ≤ 3% in either model and the same in both, so the FCT/CDM ratio
+  does not depend on it (consistent with stage 17: the cut-off is the gas
+  resolution here).
+- Threshold: null in FCT, −2% (1.2σ) in CDM. At 512³ gas it does nothing.
+- The 80 Mpc/h box is 2σ lower; one realisation, not followed up.
+
+**more_power grid vs cdm40, z = 3.** Low-k ratio NB_1..6: 0.923, 0.890,
+0.922, 0.859, 0.948, 0.919; poisson_1..6: 0.946, 0.931, 0.924, 0.953,
+0.959, 0.964. NOT interpretable yet: the grid has 1024³ gas and cdm40 512³
+(poisson_6 already gives D = 0.935 against cdm40). The anchor CDM_sc hit its
+48 h limit at z = 4.77 (job 1586625); the restart, 1590062, is pending.
+
+**b on the new pair** (t11, k_max from stage 17 for fct40 at each z,
+A_P = 1.8838 at z = 0, `figures/t11_newpair_z*_kmeas.txt`):
+
+    z     k_max [h/Mpc]   b (weighted mean)       χ²/dof of the constant
+    2.2   12.02            −(0.88 ± 0.30)×10⁻³    18.5
+    3.0   15.44            +(2.31 ± 0.41)×10⁻³    22.6   seed 1
+    3.0   15.44            +(2.48 ± 0.42)×10⁻³    27.2   seed 2
+    4.0   20.39*           +(4.12 ± 0.10)×10⁻²    48.3   (* k_max lower bound → b upper bound)
+
+At z = 3 the two seeds agree, and both are within 1.3σ of the old pair's
+3.07×10⁻³. b is not constant in k at any z, and it changes sign between
+z = 3 and 2.2. A single number b(z) does not describe the response; the
+k-shape is the result.
