@@ -1516,7 +1516,7 @@ not explained yet; the τ_eff rescaling constant also grows (1.07 → 1.45).
     FCT / CDM, 80 Mpc/h                 0.875
     z_reio 6 or 9 vs 7.5, CDM           0.971 / 0.976
     z_reio 6 or 9 vs 7.5, FCT           0.986 / 0.995
-    Δ = 3000 vs 600, CDM / FCT          0.979 / 1.004
+    Δ = 3000 vs 1000, CDM / FCT          0.979 / 1.004
 
 - The deficit halves at 1/8 mass (9% vs 19%), as the FCT gas-to-star
   conversion does (25.8% vs 49.8%; stage 13 separation 1.34 vs 2.65).
