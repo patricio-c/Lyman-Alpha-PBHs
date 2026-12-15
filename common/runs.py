@@ -43,6 +43,7 @@ for _i in range(1, 7):
     REGISTRY[f"poisson_{_i}"] = f"more_power/poisson_{_i}"
 # the grid's own CDM: grid conf.conf (sc load) with the CDM b40 TF. Started 2026-11-18.
 REGISTRY["CDM_sc"] = "more_power/CDM_sc"
+REGISTRY["NB_4_masked"] = "more_power/NB_4_masked"
 
 
 def run_dir(name):

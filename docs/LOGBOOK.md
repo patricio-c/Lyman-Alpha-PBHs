@@ -1545,3 +1545,43 @@ At z = 3 the two seeds agree, and both are within 1.3σ of the old pair's
 3.07×10⁻³. b is not constant in k at any z, and it changes sign between
 z = 3 and 2.2. A single number b(z) does not describe the response; the
 k-shape is the result.
+
+## 2026-12-15 — NB_4_masked launched; mean-flux and absorber tests; anchor done
+
+**Negative masses (read-only count of PartType0/Masses in each IC).**
+
+    IC                         m_gas     z_start  sd(m)/m  min/mean  N(m<=0)
+    CDM_sc (sc)                8.0e5     200      2.2%     +0.86     0
+    NB_4 (sc)                  8.0e5     200      5.3%     +0.67     0
+    NB_2 (sc)                  8.0e5     200      5.9%     +0.63     0
+    FCT (sc)                   8.0e5     400      34%      -1.12     1.57e6 (0.15%)
+    FCT B80 (sc)               6.4e6     200      17%      -0.07     4
+    fct40 (masked, production) 6.4e6     200      17%      +0.07     0
+    cdm40 (masked)             6.4e6     200      1.8%     +0.90     0
+    NB_4_masked (new)          6.4e6     200      3.4%     +0.82     0
+
+FCT cannot go to 8e5 with monofonIC's baryon mass modulation, even from z = 400.
+The grid exists for this reason. Resolution test therefore on NB_4 (n_b = 1.94,
+k_t = 3, closest to FCT's slope; largest P1D deficit of the grid; same
+Delta^2(k_Nyq) as NB_2): NB_4 sc vs CDM_sc at 8e5, NB_4_masked vs cdm40 at 6.4e6.
+NB_4_masked: IC from cdm40's conf.conf with only the TF changed
+(IC_lyman_alpha/more_power/NB_4_masked), SWIFT from cdm40's yml (cooling-table
+path made absolute), job 1601794. Registry name NB_4_masked.
+
+**CDM_sc reached z = 1.5 (2026-12-09).** Grid vs CDM_sc ratios and stage 14
+queued (scripts/run_census_anchor.sh).
+
+**Mean-flux rescaling and strong absorbers** (tools/flux_tests.py,
+figures/flux_tests.txt; band-summed ratio over 0.0014-0.0056 s/km, which reads
+~0.02 above stage 10's bin mean):
+
+    z     rescaled      no rescaling   tau_eff raw FCT/CDM
+    4.0   0.844±0.018   0.735±0.016    1.222/1.337
+    3.0   0.833±0.017   0.790±0.016    0.406/0.422   (s1)
+    3.0   0.808±0.017   0.758±0.016    0.407/0.427   (s2)
+    2.2   0.748±0.019   0.511±0.013    0.146/0.189
+
+The rescaling reduces the deficit, it does not make it; the growth to low z is
+there without it. No DLA (N > 1e20) in 1500 sightlines of either model at any z
+(QLA removes the Delta > 1000 gas that would make them); dropping LLS sightlines
+(N > 1.6e17, 0-261 per model) moves the ratio by < 0.01.
