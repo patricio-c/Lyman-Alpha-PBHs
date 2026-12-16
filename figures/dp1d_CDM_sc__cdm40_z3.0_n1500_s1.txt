@@ -1,0 +1,73 @@
+--------------------------------------------------------------------------
+command : stages/10_dp1d.py cache/cache_CDM_sc_z3.0_n1500_s1.npz cache/cache_cdm40_z3.0_n1500_s1.npz --labels CDM_sc cdm40 --tau-eff 0.39200 --unpaired --out figures/dp1d_CDM_sc__cdm40_z3.0_n1500_s1
+git     : ded29a0c4843c3a3f3bf1e0bedbde52a799a4282-dirty
+host    : cn014    run at 2026-12-16T01:05:34-0300
+python  : 3.11.15   numpy 2.4.5
+cwd     : /data/contrib/pad_140/pcolazo/Lyman-Alpha-PBHs
+input   : cache/cache_CDM_sc_z3.0_n1500_s1.npz  [3cea6cc5a4006f95, 11305124 bytes]
+input   : cache/cache_cdm40_z3.0_n1500_s1.npz  [06ea5742cbef050b, 11291411 bytes]
+--------------------------------------------------------------------------
+==========================================================================
+Stage 10 - additive difference, bootstrap errors, and model fits
+==========================================================================
+reference : CDM_sc   cache/cache_CDM_sc_z3.0_n1500_s1.npz
+test      : cdm40   cache/cache_cdm40_z3.0_n1500_s1.npz
+z = 3.0000   dv = 2.19625 km/s   n_los = 1500   n_pix = 2048
+common tau_eff target = 0.39200
+    CDM_sc  A = 1.000007   tau_eff out = 0.392000
+     cdm40  A = 0.876274   tau_eff out = 0.392000
+
+bootstrap: 2000 paired resamples of 1500 sightlines, seed 20260908
+pairing gain: unpaired errors are 1.00x larger (median over bins)
+  WARNING: pairing buys nothing. Either the two extractions do NOT share sightline positions, or the phases are not matched. Check before trusting any error bar below.
+
+  k [s/km]  k [1/Mpc]     P_CDM_sc         DP1D        err   DP/err    ratio      err
+   0.00140     0.1070  4.03393e+01  3.79833e+00  1.574e+00     2.41   1.0942   0.0406
+   0.00279     0.2140  3.51386e+01  1.91973e+00  1.272e+00     1.51   1.0546   0.0371
+   0.00419     0.3209  3.27859e+01  2.17444e-01  1.194e+00     0.18   1.0066   0.0366
+   0.00559     0.4279  3.12046e+01 -6.41727e-01  1.096e+00    -0.59   0.9794   0.0348
+   0.00768     0.5884  2.45956e+01  2.98836e-01  6.426e-01     0.47   1.0121   0.0263
+   0.01048     0.8023  2.12788e+01  3.30561e-01  5.529e-01     0.60   1.0155   0.0262
+   0.01467     1.1233  1.62414e+01  2.43339e-01  3.020e-01     0.81   1.0150   0.0187
+   0.02026     1.5512  1.19580e+01 -3.49850e-02  2.324e-01    -0.15   0.9971   0.0194
+   0.02724     2.0861  8.82575e+00 -2.28516e-01  1.392e-01    -1.64   0.9741   0.0156
+   0.03702     2.8349  5.53312e+00 -2.53131e-01  7.658e-02    -3.31   0.9543   0.0135
+   0.05099     3.9047  2.92132e+00 -2.22608e-01  3.408e-02    -6.53   0.9238   0.0112
+   0.06985     5.3489  1.17358e+00 -1.24123e-01  1.346e-02    -9.22   0.8942   0.0108
+   0.09499     7.2745  3.55377e-01 -3.63091e-02  3.767e-03    -9.64   0.8978   0.0100
+   0.12991     9.9490  8.29150e-02 -8.04979e-03  8.924e-04    -9.02   0.9029   0.0102
+   0.17811    13.6397  1.52230e-02 -1.86842e-03  1.778e-04   -10.51   0.8773   0.0109
+   0.24306    18.6142  1.71961e-03 -2.31575e-04  2.742e-05    -8.45   0.8653   0.0148
+   0.33177    25.4074  1.15273e-04 -1.36276e-05  4.384e-06    -3.11   0.8818   0.0358
+   0.45400    34.7680  6.00714e-06 -1.06885e-07  6.325e-07    -0.17   0.9822   0.1047
+   0.62023    47.4984  3.63136e-07  2.97783e-08  6.938e-08     0.43   1.0820   0.2039
+
+ratio crosses 1 at k = 0.00450 s/km = 0.344 Mpc^-1
+
+fit window (desi): 0.00100 - 0.03185 s/km, 9 of 19 bins
+  covariance: full, Hartlap factor 0.9950   errors: frozen A (provisional)
+  median |correlation| between neighbouring bins: 0.014
+
+M0  DP1D = c
+    c        = -4.38585e-02 +- 1.047e-01 km/s
+    chi2/dof = 12.23 / 8 = 1.529
+
+M1  skipped: needs --kmax-mpc from the pressure filtering scale.
+    k_max is physics, not a knob; it is not invented here.
+    Note that for k << k_max, M1 is M0 with a different name.
+
+M2  DP1D = -f P1D_CDM_sc + c
+    f        = -0.05026 +- 0.01951   (drain fraction)
+    c        = -6.68597e-01 +- 2.641e-01 km/s   (boost)
+    chi2/dof = 5.60 / 7 = 0.800
+
+M0 vs M2: delta chi2 = 6.64 for 1 extra parameter
+  -> mild preference for M2. Not decisive; more sightlines or more redshifts are needed.
+
+effective slope of P1D_CDM_sc in the window: n_eff = -0.5127
+  implied 3D slope n_3D = n_eff - 2 = -2.5127
+  the ratio denominator therefore behaves as k^-0.51
+
+WARNING: these errors froze A at its full-sample value, an approximation this stage has already measured to be invalid (see --resample-A).
+         Every chi2 above is therefore provisional. Re-run with --exact-boot 300 before quoting any of them.
+

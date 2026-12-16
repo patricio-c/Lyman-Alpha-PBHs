@@ -1585,3 +1585,23 @@ The rescaling reduces the deficit, it does not make it; the growth to low z is
 there without it. No DLA (N > 1e20) in 1500 sightlines of either model at any z
 (QLA removes the Delta > 1000 gas that would make them); dropping LLS sightlines
 (N > 1.6e17, 0-261 per model) moves the ratio by < 0.01.
+
+## 2026-12-16 — grid against the resolution-matched anchor CDM_sc
+
+Jobs 1601796 (CDM_sc z=3 extraction) and 1601797 (stage 10, ref CDM_sc) done. First-bin (k=0.0014 s/km) ratio and M2 drain fraction f, z=3, n1500 s1:
+
+| model | ratio vs cdm40 | ratio vs CDM_sc | f vs cdm40 | f vs CDM_sc | D_0.15 vs CDM_sc |
+|---|---|---|---|---|---|
+| NB_1 | 0.899 | 0.982 | 0.109 | 0.062 | 0.871 |
+| NB_2 | 0.829 | 0.905 | 0.153 | 0.114 | 0.803 |
+| NB_3 | 0.916 | 1.000 | 0.105 | 0.062 | 0.913 |
+| NB_4 | 0.825 | 0.901 | 0.205 | 0.166 | 0.834 |
+| NB_5 | 0.935 | 1.023 | 0.065 | 0.012 | 0.980 |
+| NB_6 | 0.898 | 0.981 | 0.088 | 0.046 | 0.956 |
+| poisson_1-6 | 0.90-0.96 | 0.98-1.05 | 0.06-0.08 | 0.01-0.03 | >0.995 |
+
+errors ~0.03 on ratios, ~0.019 on f. CDM_sc vs cdm40 = 1.094 +- 0.041 (8e5 CDM has 9% more large-scale flux power than 6.4e6 CDM).
+- The old grid ratios (vs cdm40) carried that resolution offset: ratio_old ~= ratio_new / 1.094.
+- Against the matched anchor only NB_2 and NB_4 keep a deficit (~10%, 3 sigma on the first bin; f at 6 and 9 sigma). Poisson-only and the low-power NB models are consistent with CDM.
+- The flux deficit follows the gas deficit D: models with D_0.15 > 0.95 show none.
+- NB_4_masked (1601794) is the 6.4e6 twin: at 12.5 h it is at a=0.058 (z~16).
