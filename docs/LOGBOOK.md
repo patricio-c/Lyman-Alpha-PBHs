@@ -1605,3 +1605,11 @@ errors ~0.03 on ratios, ~0.019 on f. CDM_sc vs cdm40 = 1.094 +- 0.041 (8e5 CDM h
 - Against the matched anchor only NB_2 and NB_4 keep a deficit (~10%, 3 sigma on the first bin; f at 6 and 9 sigma). Poisson-only and the low-power NB models are consistent with CDM.
 - The flux deficit follows the gas deficit D: models with D_0.15 > 0.95 show none.
 - NB_4_masked (1601794) is the 6.4e6 twin: at 12.5 h it is at a=0.058 (z~16).
+
+### 2026-12-17 — correction to the 2026-12-16 table
+
+The 2026-12-16 table quotes the FIRST k bin (0.0014 s/km). The summary statistic used everywhere else (paper, thesis) is the inverse-variance mean of the first four bins (0.0014-0.0056 s/km). With that statistic, z=3, vs CDM_sc:
+NB_1 0.953, NB_2 0.919, NB_3 0.946, NB_4 0.885, NB_5 0.973, NB_6 0.945 (+-0.017);
+poisson_1..6 0.974, 0.958, 0.953, 0.982, 0.991, 0.995 (+-0.018); cdm40/CDM_sc 1.029 +- 0.019; FCT/cdm40 0.809 +- 0.015.
+- The resolution offset of the CDM reference is 3 per cent in the band (9 per cent only in the first bin).
+- The deficit grows continuously with the extra linear power (Poisson 1.00-0.95, NB 0.97-0.885, FCT 0.81). It is not limited to NB_2/NB_4: Poisson models with D>0.995 still show up to 5 per cent.
