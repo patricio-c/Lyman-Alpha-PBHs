@@ -1613,3 +1613,14 @@ NB_1 0.953, NB_2 0.919, NB_3 0.946, NB_4 0.885, NB_5 0.973, NB_6 0.945 (+-0.017)
 poisson_1..6 0.974, 0.958, 0.953, 0.982, 0.991, 0.995 (+-0.018); cdm40/CDM_sc 1.029 +- 0.019; FCT/cdm40 0.809 +- 0.015.
 - The resolution offset of the CDM reference is 3 per cent in the band (9 per cent only in the first bin).
 - The deficit grows continuously with the extra linear power (Poisson 1.00-0.95, NB 0.97-0.885, FCT 0.81). It is not limited to NB_2/NB_4: Poisson models with D>0.995 still show up to 5 per cent.
+
+### 2026-12-18 — resolution test with NB_4 (NB_4_masked vs cdm40, z=3)
+
+NB_4_masked (m_gas 6.4e6, same config as fct40 apart from IC and h_max) passed z=3 in job 1601794. Extraction 1603742/3 (N=1500, seeds 1 and 2, same seeds as cdm40), stage 10 --unpaired in 1603744 with the cdm40 tau_eff.
+Band ratio (first four bins, 0.0014-0.0056 s/km):
+- NB_4_masked / cdm40 (6.4e6): 0.946 +- 0.017 (s1), 0.897 +- 0.016 (s2)
+- NB_4 / CDM_sc (8e5): 0.885 +- 0.016 (s1)
+- FCT / cdm40 (6.4e6), for reference: 0.809 +- 0.015 (s1), 0.776 +- 0.014 (s2)
+- The two LOS samples differ by 0.03-0.05, more than the bootstrap error: bootstrap misses sample variance. Use ~0.03 as the error of a band ratio.
+- With that error the NB_4 deficit goes from 8 +- 3 to 12 +- 3 per cent with 8x better mass resolution: consistent with no change, and if anything larger at higher resolution. Resolution does not create the deficit; the FCT 19 per cent is not an upper limit from resolution.
+- h_max: cdm40 and NB_4_masked use 0.5, fct40 uses 2.0. Max SPH h on the z=3 LOS: 0.37 (cdm40), 0.43 (NB_4_masked), 0.49 (fct40, fraction 1e-6 above 0.49). The cap does not act at z=3.
