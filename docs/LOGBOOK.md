@@ -1624,3 +1624,28 @@ Band ratio (first four bins, 0.0014-0.0056 s/km):
 - The two LOS samples differ by 0.03-0.05, more than the bootstrap error: bootstrap misses sample variance. Use ~0.03 as the error of a band ratio.
 - With that error the NB_4 deficit goes from 8 +- 3 to 12 +- 3 per cent with 8x better mass resolution: consistent with no change, and if anything larger at higher resolution. Resolution does not create the deficit; the FCT 19 per cent is not an upper limit from resolution.
 - h_max: cdm40 and NB_4_masked use 0.5, fct40 uses 2.0. Max SPH h on the z=3 LOS: 0.37 (cdm40), 0.43 (NB_4_masked), 0.49 (fct40, fraction 1e-6 above 0.49). The cap does not act at z=3.
+
+### 2026-12-22 — b(k) on the grid, and the NB_4 resolution test at z = 4 and 2.2
+
+**Stage 16 per model.** New options `--nb`, `--kt`, `--no-broken`, `--broken-from-tf`; defaults reproduce `figures/bk_inputs_z0.txt` byte for byte. `scripts/run_bk_inputs_grid.sh` writes `figures/bk_grid/`. Poisson_1..6 are clean white noise (log slope 0.003), A_P(z=0) = 5.30e-3, 2.61e-3, 1.28e-3, 6.25e-4, 3.05e-4, 1.48e-4 (Mpc/h)^3 (FCT: 1.884). For NB_1..6 the analytic R_b with the (k_piv, n_b) quoted for the grid leaves 30-100% of the excess unexplained, so the broken term is taken straight from the TFs (P_mod - r P_CDM, nothing fitted). OPEN: which (k_piv, n_b) and break shape the grid TFs were actually built with.
+
+**k_max (stage 17, z = 3, `figures/filtering_scale_grid.json`):** resolved everywhere (W^2 < 0.04 at the S/N limit). CDM_sc 20.4 h/Mpc; NB 17.9-20.1 (lower with more power); Poisson 20.2-20.4; NB_4_masked 15.4 (cdm40 15.8, fct40 15.4).
+
+**b(k), z = 3, seed 1, vs CDM_sc** (`scripts/run_t11_grid.sh`, job 1605854, `figures/t11_grid/`). The check line reproduces the fiducial pair, b = +(2.31 +- 0.41)e-3.
+
+    NB_1 +0.0086 +- 0.0016   NB_2 +0.0049 +- 0.0006   NB_3 +0.0066 +- 0.0035
+    NB_4 +0.0054 +- 0.0015   NB_5 -0.056 +- 0.026     NB_6 -0.016 +- 0.013
+    poisson_1 -0.11 +- 0.08  poisson_2 +0.08 +- 0.16  poisson_3 -0.11 +- 0.33
+    poisson_4 -0.06 +- 0.67  poisson_5 -0.55 +- 1.36  poisson_6 -0.50 +- 2.83
+
+- b = 1 is excluded for poisson_1 (14 sigma with bootstrap errors, ~7 with the x2 sample-variance inflation), poisson_2 (5.7 / ~3) and poisson_3 (3.4 / ~1.7). Even with 350x less white noise than FCT the flux does not follow the linear prediction; b stays consistent with zero.
+- The broken-only models give b ~ 5e-3 to 9e-3 where measurable, the same order as FCT.
+
+**NB_4 resolution, band ratio, seed 1** (each vs its own-resolution CDM):
+
+    z      NB_4_masked/cdm40 (6.4e6)   NB_4/CDM_sc (8e5)   FCT/cdm40
+    4.0    0.958 +- 0.017              0.929 +- 0.017      0.826
+    3.0    0.946 +- 0.017              0.885 +- 0.016      0.809
+    2.2    0.909 +- 0.018              0.875 +- 0.017      0.755
+
+- At every z the higher resolution gives the larger deficit, by 0.03-0.06. Individually each is within ~1-2 sigma of the ~0.03 sample-variance error, and the three z share runs, so this is not three independent detections; but the sign is the same everywhere. Resolution does not create the deficit; if anything the 6.4e6 numbers, FCT's included, understate it.

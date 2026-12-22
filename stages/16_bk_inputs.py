@@ -83,6 +83,8 @@ def growth(z_out):
 
 def logslope(k, y, k1, k2):
     s = (k > k1) & (k < k2) & (y > 0)
+    if s.sum() < 3:                       # term absent in this model
+        return float("nan")
     return float(np.polyfit(np.log(k[s]), np.log(y[s]), 1)[0])
 
 
@@ -92,17 +94,37 @@ def main():
     ap.add_argument("--fct", default=f"{ICB}/tf_200_v_fct_CLASS.csv")
     ap.add_argument("--col", type=int, default=1, help="1 = cdm, 2 = baryons, 6 = total")
     ap.add_argument("--out", default="figures/bk_inputs")
+    ap.add_argument("--nb", type=float, default=n_b,
+                    help="primordial index above k_t (default 2.0, fct40)")
+    ap.add_argument("--kt", type=float, default=k_t,
+                    help="break scale, Mpc^-1 physical (default 10, fct40)")
+    ap.add_argument("--broken-from-tf", action="store_true",
+                    help="model has ONLY a broken term (grid NB_*): take it straight from "
+                         "the TFs, dP_broken = P_mod - r P_CDM, dP_pois = 0. The analytic "
+                         "R_b with the grid's (k_piv, n_b) leaves 5-100%% residuals on those TFs")
+    ap.add_argument("--no-broken", action="store_true",
+                    help="model has no broken term (grid poisson_*): R_b = 1")
     a = ap.parse_args()
+    nb_, kt_ = a.nb, a.kt
 
     k, Pc = pk_from_tf(a.cdm, a.col)
     k2, Pf = pk_from_tf(a.fct, a.col)
     assert np.allclose(k, k2)
     kph = k * h
-    Rb = np.where(kph > k_t, (kph / k_t) ** (n_b - n_s), 1.0)
+    Rb = np.ones_like(kph) if a.no_broken else np.where(kph > kt_, (kph / kt_) ** (nb_ - n_s), 1.0)
+    bt = "none" if a.no_broken else f"n_b = {nb_:g}, k_t = {kt_:g} Mpc^-1"
+    print(f"model: {a.fct}   broken term: {bt}")
 
     r = float(np.median((Pf / Pc)[k < 0.01]))
     dPb = r * (Rb - 1) * Pc
     dPp = Pf - r * Rb * Pc
+    if a.broken_from_tf:
+        resid_rb = float(np.median(np.abs(dPp[(k > 0.5) & (k < 200)]) /
+                                   np.abs(Pf - r * Pc)[(k > 0.5) & (k < 200)]))
+        print(f"broken term from the TFs; the analytic R_b would leave a median "
+              f"{resid_rb:.2e} of the excess unexplained")
+        dPb = Pf - r * Pc
+        dPp = np.zeros_like(Pf)
     resid_low = float(np.max(np.abs(dPp[k < 0.01] / Pf[k < 0.01])))
 
     D = growth([Z_IC, 3.0, 2.2, 4.0, 0.0])
@@ -120,7 +142,7 @@ def main():
     sl_p = {f"{lo}-{hi}": logslope(k, dPp, lo, hi) for lo, hi in ((0.5, 5), (5, 30), (30, 200))}
     sl_b = {f"{lo}-{hi}": logslope(k, dPb, lo, hi) for lo, hi in ((20, 60), (60, 200), (200, 900))}
     print(f"\nlog slope dP_pois : {sl_p}   (0 = white noise)")
-    print(f"log slope dP_broken: {sl_b}   (t11 assumes +{n_b:g})")
+    print(f"log slope dP_broken: {sl_b}")
 
     wn = (k > 0.5) & (k < 200)
     A_P_200 = float(np.median(dPp[wn]))

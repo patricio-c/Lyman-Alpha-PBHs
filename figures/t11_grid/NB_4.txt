@@ -1,0 +1,91 @@
+T11 - the bias b(k,z) against linear theory
+========================================================================
+--- inputs and their units ---------------------------------------------
+  declared convention: hmpc   h = 0.6810
+  converted from h units:
+    A_P  0.000000e+00 (Mpc/h)^3        -> 0.000000e+00 Mpc^3
+    k_max 18.584 h/Mpc         -> 12.656 Mpc^-1
+  broken term: table figures/bk_grid/bk_inputs_NB_4_z0.txt (2000 k, 6.81e-05-681 Mpc^-1)
+  A_P and the broken table are taken as GIVEN, from the initial conditions.
+  If they were fitted, b would be meaningless.
+  reference redshift for the amplitudes: z = 0
+
+--- the window, fixed for every redshift -------------------------------
+  k1 = 0.001 s/km   k2 = 0.0318482 s/km
+  source: common DESI intersection over z = 3.00
+  fixed on purpose: desi_window()'s upper edge grows with z, and
+  letting it float would put an instrumental component into the
+  measured redshift evolution (GOAL section 3).
+
+========================================================================
+z = 3.0000   dv = 2.19625 km/s
+  CDM  1500 LOS x 2048 px   cache/cache_CDM_sc_z3.0_n1500_s1.npz
+  FCT  1500 LOS x 2048 px   cache/cache_NB_4_z3.0_n1500_s1.npz
+  --- mean flux, the condition this test rests on ---
+    target tau_eff  0.392000
+    CDM   A = 1.000007   tau_eff = 0.392000   Fbar = 0.67570411
+    FCT   A = 1.123060   tau_eff = 0.392000   Fbar = 0.67570411
+    fractional Fbar mismatch  7.887e-15
+    both runs sit at the same Fbar. Delta P1D is a shape diagnostic.
+  estimator cross-check against common/p1d.py: 2.29e-11
+  k_t = 10 Mpc^-1 = 0.13058 s/km at this z
+  constant fitted over k < 0.5 k_t = 0.06529 s/km  (11 bins)
+  --- flatness of Delta P1D ---
+                             const [km/s]       sigma   chi2/dof          p
+    full covariance           4.24754e-01   4.268e-02      7.591  3.166e-12
+    diagonal errors           3.66241e-01   3.811e-02      8.159  2.450e-13
+    dof = 10, bootstrap covariance from 4000 draws, Hartlap 0.9970
+    offset significance (covariance): 10.0 sigma, sign POSITIVE
+  --- reading ---
+    Delta P1D is NOT flat. There is shape information, and it
+    is the part no amplitude rescaling can imitate. This
+    changes the introduction: check first that it is not the
+    top of the k range doing it (aliasing above half-Nyquist)
+    by rerunning with a tighter --fit-kmax-frac.
+    The offset is positive, the sign of the linear term. That
+    is NOT what the known 0.83 amplitude deficit predicts.
+    Check the rescaling before believing it.
+
+  --- comoving frame at z = 3.000 ---
+    H(z)/(1+z) = 76.5820 km/s/Mpc
+    window     = 0.10698 to 2.0861 Mpc^-1   (9 bins)
+    D^2(z)/D^2(0) = 1.008718e-01
+    (k_max/k)^-2 at the top of the window: 2.717e-02
+    --- 1. shape of Delta P1D, at equal dof ---
+      constant           +7.171124e-03 +- 2.019e-03 Mpc   chi2/dof = 8.4157
+      A (k_max^2 - k^2)  +4.492395e-05 +- 1.291e-05        chi2/dof = 8.4774
+      delta chi2 (const - template) = -0.493592 for 8 dof
+      the two are indistinguishable, which is the
+      measurement that k << k_max. The compression is safe.
+    --- 4. effective slope of P1D_CDM in the window ---
+      dlnP1D/dlnk = -0.5940 +- 0.0072   chi2/dof = 90.917
+      implied 3D slope n = dlnP1D/dlnk - 2 = -2.5940
+      intermediate. Quote the number, not a regime name.
+    --- 2/3. the bias b(k) ---
+      theory at the window centre: total +1.33874e+00 Mpc
+        Poisson term   0.00%   broken term 100.00%
+      [!] the broken term carries more than 20% of the
+          prediction. Its k_max dependence is measured in
+          the scan below; treat b as provisional until
+          resolution convergence is shown.
+      b weighted mean = +0.00536 +- 0.00151
+      raw dispersion across bins = 0.02000   min -0.04359  max +0.00613
+      constant in k? chi2/dof = 8.4161 (8 dof), p = 1.669e-11
+      b varies with k. That variation IS the shape
+      information no amplitude rescaling can mimic.
+      Also strong, but it changes the paper.
+
+========================================================================
+--- 5. redshift dependence ---------------------------------------------
+      z           b         +-  chi2/dof  dlnP/dlnk   D^2 ratio  dP_sim ratio   residual
+  3.000    +0.00536    0.00151     8.416    -0.5940      1.0000        1.0000     1.0000
+  ratios are relative to z = 3.000
+  'D^2 ratio' is the part of the evolution that is calculable.
+  'residual' is what is left after dividing it out: filtering
+  scale, thermal state, and the QLA removal. That residual is the
+  thing Paper I has to model, and it is not the growth factor.
+
+  [!] ONE redshift. b(z) is the whole idea and it cannot be
+      measured from one point. Extract more caches before
+      reading anything into the table above.
+
