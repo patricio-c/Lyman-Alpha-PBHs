@@ -1,0 +1,131 @@
+# Define some meta-data about the simulation
+MetaData:
+  run_name:   fct-40-lyman
+
+# Define the system of units to use internally. 
+InternalUnitSystem:
+  UnitMass_in_cgs:     1.98841e43    # 10^10 M_sun in grams
+  UnitLength_in_cgs:   3.08567758e24 # Mpc in centimeters
+  UnitVelocity_in_cgs: 1e5           # km/s in centimeters per second
+  UnitCurrent_in_cgs:  1             # Amperes
+  UnitTemp_in_cgs:     1             # Kelvin
+
+# Cosmological parameters
+Cosmology:
+  Omega_cdm:      0.2560109
+  Omega_lambda:   0.693922
+  Omega_b:        0.0486000000000
+  Omega_r:        7.79165e-05
+  h:              0.681
+  a_begin:        0.004975124   # z_start = 200
+  a_end:          0.4		# z_end = 1.5
+
+
+# Parameters governing the time integration
+TimeIntegration:
+  dt_min:     1e-10 # The minimal time-step size of the simulation (in internal units).
+  dt_max:     1e-2  # The maximal time-step size of the simulation (in internal units).
+  time_begin:   0    # Start time in internal units.
+  time_end:     10
+  
+# Parameters governing the snapshots
+Snapshots:
+  distributed:         1
+  basename:            fct-40-m6-lyman # Common part of the name of output files
+  output_list_on:      1
+  output_list:         ./output.txt
+# Parameters governing the conserved quantities statistics
+Statistics:
+  scale_factor_first:  0.016 # Scale-factor of the first stat dump
+  delta_time:          1.01 # Time between statistics output
+
+# Parameters for the self-gravity scheme
+Gravity:
+  eta:                         0.025    # Constant dimensionless multiplier for time integration.
+  MAC:                         adaptive
+  epsilon_fmm:                 0.001
+  theta_cr:                    0.7       # Opening angle (Multipole acceptance criterion)
+  use_tree_below_softening:    1
+  mesh_side_length:            512
+  comoving_DM_softening:         0.0018 # Comoving softening for DM (3.32 ckpc)
+  max_physical_DM_softening:     0.0007 # Physical softening for DM (1.30 pkpc)
+  comoving_baryon_softening:     0.0018 # Comoving softening for baryons (1.79 ckpc)
+  max_physical_baryon_softening: 0.0007 # Physical softening for baryons (0.70 pkpc)
+
+# Parameters for the hydrodynamics scheme
+SPH:
+  resolution_eta:        1.2348           # Target smoothing length in units of the mean inter-particle separation (1.2348 == 48Ngbs with the cubic spline kernel).
+  h_min_ratio:           1e-8              # Minimal smoothing length in units of softening.
+  h_max:                 2.0              # Maximal smoothing length in co-moving internal units.
+  CFL_condition:         0.2              # Courant-Friedrich-Levy condition for time integration.
+  minimal_temperature:   10              # (internal units)
+  initial_temperature:   268.7            # (internal units)
+  H_mass_fraction: 0.756        # overwrites the default H mass fraction (updated since EAGLE)
+
+Scheduler:
+  max_top_level_cells:   16
+  cell_split_size:       200
+
+
+  
+# Parameters related to the initial conditions
+InitialConditions:
+
+  file_name: /data/contrib/pad_140/pcolazo/IC_lyman_alpha/6_10^6/B40/IC_N1024B040_200.hdf5
+  periodic:   1
+  cleanup_h_factors: 0                      # Remove the h-factors inherited from Gadget
+  cleanup_velocity_factors: 0               # Remove the sqrt(a) factor in the velocities inherited from Gadget
+
+# Parameters of the line-of-sight outputs
+LineOfSight:
+  basename:                   los
+  output_list_on:             1
+  output_list:                los_output_list.txt
+  num_along_x:                2048
+  num_along_y:                2048
+  num_along_z:                2048
+
+    
+# Quick Lyman-alpha cooling (EAGLE with fixed primoridal Z)
+QLACooling:
+  dir_name:                ../UV_dust1_CR1_G1_shield1.hdf5 # Location of the cooling tables
+  H_reion_z:               7.5               # Redshift of Hydrogen re-ionization (Planck 2018)
+  H_reion_eV_p_H:          2.0
+  He_reion_z_centre:       3.0               # Redshift of the centre of the Helium re-ionization Gaussian
+  He_reion_z_sigma:        0.5               # Spread in redshift of the  Helium re-ionization Gaussian
+  He_reion_eV_p_H:         2.0               # Energy inject by Helium re-ionization in electron-volt per Hydrogen atom
+  rapid_cooling_threshold: 0.333333          # Switch to rapid cooling regime for dt / t_cool above this threshold.
+
+# Quick Lyman-alpha star formation parameters
+QLAStarFormation:
+  over_density:              1000      # The over-density above which gas particles turn into stars.
+  
+# Parameters for the Quick Lyman-alpha floor
+QLAEntropyFloor:
+  density_threshold_H_p_cm3: 0.1       # Physical density above which the entropy floor kicks in expressed in Hydrogen atoms per cm^3.
+  over_density_threshold:    10.       # Overdensity above which the entropy floor can kick in.
+  temperature_norm_K:        8000      # Temperature of the entropy floor at the density threshold expressed in Kelvin.
+
+#Restarts:
+Restarts:
+  enable:             1
+  onexit:             0
+  delta_hours:        3.0
+# stop_steps:         100
+  max_run_time:       47.0       # In hours
+  resubmit_on_exit:   1
+  resubmit_command:   sbatch ./run.sh 1
+#
+
+# Power spectrum calculation options
+PowerSpectrum:
+  grid_side_length: 512                          # size of the grid used in power spectrum calculation (default: 256)
+  num_folds: 6                                  
+  requested_spectra: ["matter-matter", "gas-gas", "cdm-cdm", "gas-matter"]
+  output_list_on: 1
+  output_list: ./output_list_ps.txt
+
+
+
+Neutrino:
+  use_model_none: 1

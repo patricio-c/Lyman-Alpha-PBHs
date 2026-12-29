@@ -1,0 +1,116 @@
+MetaData:
+  run_name:   fct-40-poisson_5
+
+InternalUnitSystem:
+  UnitMass_in_cgs:     1.98841e43
+  UnitLength_in_cgs:   3.08567758e24
+  UnitVelocity_in_cgs: 1e5
+  UnitCurrent_in_cgs:  1
+  UnitTemp_in_cgs:     1
+
+Cosmology:
+  Omega_cdm:      0.2560109
+  Omega_lambda:   0.693922
+  Omega_b:        0.0486000000000
+  Omega_r:        7.79165e-05
+  h:              0.681
+  a_begin:        0.004975124
+  a_end:          0.4
+
+TimeIntegration:
+  dt_min:     1e-10
+  dt_max:     1e-2
+  time_begin: 0
+  time_end:   10
+
+Snapshots:
+  distributed:         1
+  basename:            poisson_5-lyman
+  output_list_on:      1
+  output_list:         ./output.txt
+
+Statistics:
+  scale_factor_first:  0.016
+  delta_time:          1.01
+
+Gravity:
+  eta:                           0.025
+  MAC:                           adaptive
+  epsilon_fmm:                   0.001
+  theta_cr:                      0.7
+  use_tree_below_softening:      1
+  mesh_side_length:              512
+  comoving_DM_softening:         0.0009
+  max_physical_DM_softening:     0.00035
+  comoving_baryon_softening:     0.0009
+  max_physical_baryon_softening: 0.00035
+
+SPH:
+  resolution_eta:        1.2348
+  h_min_ratio:           1e-8
+  h_max:                 2.0
+  CFL_condition:         0.2
+  minimal_temperature:   10
+  initial_temperature:   268.7
+  H_mass_fraction:       0.756
+
+Scheduler:
+  max_top_level_cells:   16
+  cell_split_size:       200
+
+InitialConditions:
+  file_name: /data/contrib/pad_140/pcolazo/IC_lyman_alpha/more_power/poisson_5/IC_N1024B040_200_poisson_5.hdf5
+  periodic:   1
+  cleanup_h_factors: 0
+  cleanup_velocity_factors: 0
+
+LineOfSight:
+  basename:                   los
+  output_list_on:             1
+  output_list:                los_output_list.txt
+  num_along_x:                2048
+  num_along_y:                2048
+  num_along_z:                2048
+  allowed_los_range_x:        [0, 58.7372]
+  allowed_los_range_y:        [0, 58.7372]
+  allowed_los_range_z:        [0, 58.7372]
+  range_when_shooting_down_x: [0, 58.7372]
+  range_when_shooting_down_y: [0, 58.7372]
+  range_when_shooting_down_z: [0, 58.7372]
+
+QLACooling:
+  dir_name:                /data/contrib/pad_140/pcolazo/lyman/UV_dust1_CR1_G1_shield1.hdf5
+  H_reion_z:               7.5
+  H_reion_eV_p_H:          2.0
+  He_reion_z_centre:       3.0
+  He_reion_z_sigma:        0.5
+  He_reion_eV_p_H:         2.0
+  rapid_cooling_threshold: 0.333333
+
+QLAStarFormation:
+  over_density:              1000
+
+QLAEntropyFloor:
+  density_threshold_H_p_cm3: 0.1
+  over_density_threshold:    10.
+  temperature_norm_K:        8000
+
+Restarts:
+  enable:             1
+  onexit:             0
+  delta_hours:        3.0
+  max_run_time:       47.0
+  resubmit_on_exit:   1
+  resubmit_command:   sbatch ./run.sh 1
+
+PowerSpectrum:
+  grid_side_length: 256
+  num_folds:        5
+  fold_factor:      4
+  window_order:     3
+  requested_spectra: ["matter-matter", "cdm-cdm", "gas-gas"]
+  output_list_on:   1
+  output_list:      ./output_list_ps.txt
+
+Neutrino:
+  use_model_none: 1

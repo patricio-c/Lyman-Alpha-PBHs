@@ -1,0 +1,146 @@
+# Define some meta-data about the simulation
+MetaData:
+  run_name:   murgia-M2-lyman
+
+# Define the system of units to use internally. 
+InternalUnitSystem:
+  UnitMass_in_cgs:     1.98841e43    # 10^10 M_sun in grams
+  UnitLength_in_cgs:   3.08567758e24 # Mpc in centimeters
+  UnitVelocity_in_cgs: 1e5           # km/s in centimeters per second
+  UnitCurrent_in_cgs:  1             # Amperes
+  UnitTemp_in_cgs:     1             # Kelvin
+
+# Cosmological parameters  -- Planck 2015 (Ade+2016), = Murgia+2019
+Cosmology:
+  Omega_cdm:      0.2588987     # = 0.1188 / h^2
+  Omega_b:        0.0485946     # = 0.02230 / h^2
+  Omega_lambda:   0.6910245     # = 1 - Omega_cdm - Omega_b - Omega_nu - Omega_r
+    ##  Omega_r:        7.87470e-05   # fotones + N_ur ; = 3.6135e-5 / h^2
+  h:              0.6774
+  a_begin:        0.005         # z_start = 199
+  a_end:          0.192307      # z_end = 4.2 (Fig. 1 de Murgia)
+  # neutrinos: 1 especie masiva de 0.06 eV + 2.0308 ultrarrelativistas
+  N_ur:           2.0308
+  N_nu:           1
+  M_nu_eV:        0.06
+  deg_nu:         1.0
+  T_nu_0:         1.9517578050
+    
+
+
+# Parameters governing the time integration
+TimeIntegration:
+  dt_min:     1e-10 # The minimal time-step size of the simulation (in internal units).
+  dt_max:     1e-2  # The maximal time-step size of the simulation (in internal units).
+  time_begin:   0    # Start time in internal units.
+  time_end:     10
+  
+# Parameters governing the snapshots
+Snapshots:
+  distributed: 1
+  basename:            murgia-M2-lyman # Common part of the name of output files
+  output_list_on:      1
+  output_list:         ./output.txt
+# Parameters governing the conserved quantities statistics
+Statistics:
+  scale_factor_first:  0.016 # Scale-factor of the first stat dump
+  delta_time:          1.01 # Time between statistics output
+
+# Parameters for the self-gravity scheme
+Gravity:
+  eta:                         0.025    # Constant dimensionless multiplier for time integration.
+  MAC:                         adaptive
+  epsilon_fmm:                 0.001
+  theta_cr:                    0.7       # Opening angle (Multipole acceptance criterion)
+  use_tree_below_softening:    1
+  mesh_side_length:            512
+  comoving_DM_softening:         0.00231    # 2.31 ckpc = (L/N)/25
+  max_physical_DM_softening:     0.00092    # 0.92 pkpc
+  comoving_baryon_softening:     0.00231
+  max_physical_baryon_softening: 0.00092  
+
+
+# Parameters for the hydrodynamics scheme
+SPH:
+  resolution_eta:        1.2348           # Target smoothing length in units of the mean inter-particle separation (1.2348 == 48Ngbs with the cubic spline kernel).
+  h_min_ratio:           1e-8              # Minimal smoothing length in units of softening.
+  h_max:                 0.5              # Maximal smoothing length in co-moving internal units.
+  CFL_condition:         0.2              # Courant-Friedrich-Levy condition for time integration.
+  minimal_temperature:   10              # (internal units)
+  initial_temperature:   268.7            # (internal units)
+  H_mass_fraction: 0.756        # overwrites the default H mass fraction (updated since EAGLE)
+
+Scheduler:
+  max_top_level_cells:   16
+  cell_split_size:       200
+
+
+  
+# Parameters related to the initial conditions
+InitialConditions:
+  file_name: /data/contrib/pad_140/pcolazo/IC_lyman_alpha/murgia_ic/fct_m2/IC_N0512B020_199_FCT_M2.hdf5
+  periodic:   1
+  cleanup_h_factors: 0                      # Remove the h-factors inherited from Gadget
+  cleanup_velocity_factors: 0               # Remove the sqrt(a) factor in the velocities inherited from Gadget
+
+# Parameters of the line-of-sight outputs
+LineOfSight:
+  basename:                   los
+  output_list_on:             1
+  output_list:                los_output_list.txt
+  num_along_x:                512
+  num_along_y:                512
+  num_along_z:                512
+  allowed_los_range_x:        [0, 29.5246]
+  allowed_los_range_y:        [0, 29.5246]
+  allowed_los_range_z:        [0, 29.5246]
+  range_when_shooting_down_x: [0, 29.5246]
+  range_when_shooting_down_y: [0, 29.5246]
+  range_when_shooting_down_z: [0, 29.5246]
+
+
+# Quick Lyman-alpha cooling (EAGLE with fixed primoridal Z)
+QLACooling:
+  dir_name:                ../../UV_dust1_CR1_G1_shield1.hdf5 # Location of the cooling tables
+  H_reion_z:               9.0               # Redshift of Hydrogen re-ionization (Planck 2018)
+  H_reion_eV_p_H:          2.0
+  He_reion_z_centre:       3.0               # Redshift of the centre of the Helium re-ionization Gaussian
+  He_reion_z_sigma:        0.5               # Spread in redshift of the  Helium re-ionization Gaussian
+  He_reion_eV_p_H:         2.0               # Energy inject by Helium re-ionization in electron-volt per Hydrogen atom
+  rapid_cooling_threshold: 0.333333          # Switch to rapid cooling regime for dt / t_cool above this threshold.
+
+# Quick Lyman-alpha star formation parameters
+QLAStarFormation:
+  over_density:              1000      # The over-density above which gas particles turn into stars.
+  
+# Parameters for the Quick Lyman-alpha floor
+QLAEntropyFloor:
+  density_threshold_H_p_cm3: 0.1       # Physical density above which the entropy floor kicks in expressed in Hydrogen atoms per cm^3.
+  over_density_threshold:    10.       # Overdensity above which the entropy floor can kick in.
+  temperature_norm_K:        8000      # Temperature of the entropy floor at the density threshold expressed in Kelvin.
+
+#Restarts:
+Restarts:
+  enable:             1
+  onexit:             0
+  delta_hours:        3.0
+# stop_steps:         100
+  max_run_time:       47.0       # In hours
+  resubmit_on_exit:   1
+  resubmit_command:   sbatch ./run.sh 1
+#
+
+# Power spectrum calculation options
+PowerSpectrum:
+  grid_side_length: 256                          # size of the grid used in power spectrum calculation (default: 256)
+  num_folds: 5                                   # Number of foldings (1 means no foldings), determines the max k
+  fold_factor: 4                                 # factor by which to reduce the box along each side each folding (default: 4)
+  window_order: 3                                # order of the mass assignment scheme (default: 3, TSC)
+  requested_spectra: ["matter-matter", "cdm-cdm", "gas-gas"]
+  output_list_on: 1
+  output_list: ./output_list_ps.txt
+
+
+
+Neutrino:
+  use_model_none: 1
